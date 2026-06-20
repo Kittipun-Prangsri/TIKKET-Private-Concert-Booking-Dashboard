@@ -69,3 +69,4 @@ http://localhost:3002
 - **Harmony Color Scheme**: Deep violet/space backdrop with vibrant neons (Purple, Cyan, Green).
 - **Responsive Layout**: Designed for desktop viewport splits, adapting to vertical stacking on mobile.
 - **Micro-Animations**: Heartbeat animation on network indicators, bouncing animation on confirmed seat allocations, and smooth progress tracking.
+
