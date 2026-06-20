@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIKKET // Private Concert Booking Dashboard</title>
+  <!-- Google Fonts: Inter for UI, JetBrains Mono for Console logs -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Background Gradients -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon">🎫</div>
+        <div class="brand-text">
+          <h1>TIKKET</h1>
+          <p data-i18n="header-subtitle">Concert Ticket Booking Assistant & Monitor</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <!-- Language Selector -->
+        <div class="lang-selector">
+          <button id="btn-lang-en" class="lang-btn active">EN</button>
+          <button id="btn-lang-th" class="lang-btn">TH</button>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button id="btn-theme" class="header-btn" aria-label="Toggle Theme">
+          <span class="theme-icon-dark">🌙</span>
+          <span class="theme-icon-light">☀️</span>
+        </button>
+
+        <div class="status-indicator">
+          <span class="indicator-dot" id="ws-status-dot"></span>
+          <span id="ws-status-text" data-i18n="status-disconnected">Disconnected</span>
+        </div>
+        <div class="system-status-badge badge-idle" id="global-status" data-i18n="status-idle">SYSTEM IDLE</div>
+      </div>
+    </header>
+
+    <!-- Metrics Row -->
+    <section class="metrics-grid" aria-label="System Metrics">
+      <div class="metric-card glass-panel" id="metric-success-rate">
+        <div class="metric-label" data-i18n="metric-success-rate">Success Rate</div>
+        <div class="metric-value-container">
+          <div class="metric-number" id="val-success-rate">0%</div>
+          <svg class="progress-ring" width="60" height="60">
+            <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="4" fill="transparent" r="24" cx="30" cy="30"/>
+            <circle class="progress-ring__circle" id="success-ring" stroke="var(--neon-green)" stroke-width="4" fill="transparent" r="24" cx="30" cy="30" stroke-dasharray="150.79" stroke-dashoffset="150.79"/>
+          </svg>
+        </div>
+        <div class="metric-desc" id="success-summary" data-i18n="metric-success-desc">0 out of 0 threads successful</div>
+      </div>
+
+      <div class="metric-card glass-panel" id="metric-active-threads">
+        <div class="metric-label" data-i18n="metric-active-threads">Active Threads</div>
+        <div class="metric-value" id="val-active-threads">0 / 0</div>
+        <div class="metric-desc" data-i18n="metric-active-desc">Concurrent booking instances</div>
+      </div>
+
+      <div class="metric-card glass-panel" id="metric-countdown">
+        <div class="metric-label" data-i18n="metric-countdown">Sale Countdown</div>
+        <div class="metric-value text-neon-blue" id="val-countdown">00:00:00</div>
+        <div class="metric-desc" id="val-countdown-desc" data-i18n="metric-countdown-desc">Pending launcher start</div>
+      </div>
+
+      <div class="metric-card glass-panel" id="metric-latency">
+        <div class="metric-label" data-i18n="metric-latency">Average Latency</div>
+        <div class="metric-value text-neon-cyan" id="val-latency">-- ms</div>
+        <div class="metric-desc" data-i18n="metric-latency-desc">Web transaction response speed</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Grid -->
+    <main class="workspace-grid">
+      <!-- Left Column: Controls & Visuals -->
+      <div class="workspace-col col-left">
+        <!-- Control Card -->
+        <section class="glass-panel control-section">
+          <h2 class="section-title" data-i18n="config-title">Engine Configuration</h2>
+          <form id="config-form" class="config-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="event-name" data-i18n="label-concert-name">Concert Name</label>
+                <input type="text" id="event-name" required value="MAROON 5 WORLD TOUR IN BANGKOK">
+              </div>
+              <div class="form-group">
+                <label for="vendor" data-i18n="label-vendor">Ticket Vendor</label>
+                <select id="vendor">
+                  <option value="thaiticketmajor">ThaiTicketMajor</option>
+                  <option value="eventpop">Eventpop</option>
+                  <option value="allticket">AllTicket</option>
+                  <option value="ticketmelon">Ticketmelon</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="target-url" data-i18n="label-target-url">Booking Event URL</label>
+              <input type="url" id="target-url" required value="https://www.thaiticketmajor.com/concert/maroon5-2026.html">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="sale-time" data-i18n="label-sale-time">Sale Date & Time</label>
+                <input type="datetime-local" id="sale-time" required>
+              </div>
+              <div class="form-group">
+                <label for="payment-method" data-i18n="label-payment">Payment Method</label>
+                <select id="payment-method">
+                  <option value="PromptPay">PromptPay QR Code</option>
+                  <option value="CreditCard">Credit / Debit Card</option>
+                  <option value="TrueMoney">TrueMoney Wallet</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="zones" data-i18n="label-zones">Priority Zones (comma separated)</label>
+                <input type="text" id="zones" required value="A1, A2, B1, B2">
+              </div>
+              <div class="form-group-triple">
+                <div class="form-group">
+                  <label for="ticket-price" data-i18n="label-price">Price (THB)</label>
+                  <input type="number" id="ticket-price" required value="5500" min="500">
+                </div>
+                <div class="form-group">
+                  <label for="ticket-count" data-i18n="label-quantity">Quantity</label>
+                  <input type="number" id="ticket-count" required value="2" min="1" max="4">
+                </div>
+                <div class="form-group">
+                  <label for="threads" data-i18n="label-threads">Threads</label>
+                  <input type="number" id="threads" required value="3" min="1" max="5">
+                </div>
+              </div>
+            </div>
+
+            <!-- Toggle switches -->
+            <div class="form-toggles">
+              <label class="switch-container">
+                <input type="checkbox" id="turbo-mode" checked>
+                <span class="switch-slider"></span>
+                <span class="switch-label">
+                  <strong data-i18n="turbo-title">Turbo Mode</strong>
+                  <span class="switch-sub" data-i18n="turbo-desc">Accelerate queue simulation and request interval</span>
+                </span>
+              </label>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="form-actions">
+              <button type="submit" id="btn-start" class="btn btn-primary" data-i18n="btn-launch">LAUNCH BOOKING ENGINE</button>
+              <button type="button" id="btn-bypass" class="btn btn-warning" disabled data-i18n="btn-bypass">BYPASS COUNTDOWN</button>
+              <button type="button" id="btn-stop" class="btn btn-danger" disabled data-i18n="btn-stop">SHUTDOWN ENGINES</button>
+              <button type="button" id="btn-reset" class="btn btn-secondary" data-i18n="btn-reset">RESET STATE</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Seat Map Card -->
+        <section class="glass-panel seatmap-section">
+          <h2 class="section-title">
+            <span data-i18n="seatmap-title">Live Concert Hall Allocation</span>
+            <span class="subtitle" data-i18n="seatmap-subtitle">Zone Selection Activity</span>
+          </h2>
+          <div class="seatmap-container">
+            <div class="seatmap-screen" data-i18n="seatmap-stage">STAGE</div>
+            <div class="seat-grid" id="seat-grid-container">
+              <!-- Seats generated dynamically by JavaScript -->
+            </div>
+            <div class="seatmap-legend">
+              <div class="legend-item"><span class="legend-dot dot-available"></span> <span data-i18n="legend-available">Available</span></div>
+              <div class="legend-item"><span class="legend-dot dot-reserving"></span> <span data-i18n="legend-reserving">Thread Reserving</span></div>
+              <div class="legend-item"><span class="legend-dot dot-booked"></span> <span data-i18n="legend-confirmed">Confirmed (Me)</span></div>
+              <div class="legend-item"><span class="legend-dot dot-taken"></span> <span data-i18n="legend-taken">Filled / Sold Out</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Console & Thread status -->
+      <div class="workspace-col col-right">
+        <!-- Thread Monitor Panel -->
+        <section class="glass-panel threads-section">
+          <h2 class="section-title" data-i18n="threads-title">Active Booking Sessions</h2>
+          <div class="threads-list" id="threads-container">
+            <div class="no-threads-msg" data-i18n="threads-empty">No active sessions. Configure and launch the booking engine to begin.</div>
+          </div>
+        </section>
+
+        <!-- Live Terminal logs -->
+        <section class="glass-panel console-section">
+          <div class="console-header">
+            <h2 class="section-title" data-i18n="logs-title">Real-Time Event Logs</h2>
+            <div class="console-actions">
+              <button id="btn-clear-logs" class="btn btn-xs btn-outline" data-i18n="logs-clear">Clear Logs</button>
+            </div>
+          </div>
+          <div class="console-wrapper">
+            <div class="console-logs" id="console-logs-container">
+              <!-- Logs appended dynamically -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Notification Dialog for Successful Booking (Using native Dialog API) -->
+  <dialog id="booking-success-dialog" class="success-dialog glass-panel">
+    <div class="dialog-content">
+      <div class="success-icon">🎉</div>
+      <h2 data-i18n="modal-success-title">BOOKING SUCCESSFUL</h2>
+      <p class="success-event-name" id="diag-event-name">Event Name Here</p>
+      
+      <div class="ticket-receipt">
+        <div class="receipt-row">
+          <span class="receipt-label" data-i18n="receipt-booking-code">Booking Code</span>
+          <span class="receipt-value highlight" id="diag-booking-code">TKT-XXXXXX</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label" data-i18n="receipt-source">Thread Source</span>
+          <span class="receipt-value" id="diag-thread-id">Thread #1</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label" data-i18n="receipt-allocation">Allocation</span>
+          <span class="receipt-value" id="diag-allocation">Zone A1 (Seats A12, A13)</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label" data-i18n="receipt-price">Price Paid</span>
+          <span class="receipt-value" id="diag-price">11,000 THB</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label" data-i18n="receipt-time">Confirmation Time</span>
+          <span class="receipt-value" id="diag-time">00:00:00</span>
+        </div>
+      </div>
+
+      <div class="qr-code-placeholder">
+        <!-- Render a mock mini visual grid to look like a barcode/QR -->
+        <div class="mock-barcode">
+          <span class="bar bar-1"></span>
+          <span class="bar bar-2"></span>
+          <span class="bar bar-3"></span>
+          <span class="bar bar-4"></span>
+          <span class="bar bar-5"></span>
+          <span class="bar bar-6"></span>
+          <span class="bar bar-7"></span>
+          <span class="bar bar-8"></span>
+          <span class="bar bar-9"></span>
+        </div>
+        <div class="barcode-num">TKT-SEAT-RESERVED-SECURE</div>
+      </div>
+
+      <button id="btn-close-dialog" class="btn btn-primary" data-i18n="modal-close">Acknowledge & Continue</button>
+    </div>
+  </dialog>
+
+  <!-- JavaScript App -->
+  <script src="app.js"></script>
+</body>
+</html>
